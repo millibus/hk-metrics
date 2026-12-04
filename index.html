@@ -1,0 +1,1532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#0b0c0f" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>Private Dashboard</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :root {
+    --background: #0b0c0f;
+    --foreground: #f4f4f6;
+    --card: #13151a;
+    --popover: #1a1d24;
+    --popover-foreground: #f4f4f6;
+    --secondary: #1e212a;
+    --secondary-foreground: #d4d7e0;
+    --muted-foreground: #8f96a6;
+    --border: #262a35;
+    --success: #22c55e;
+    --destructive: #ef4444;
+    --chart-1: #3b82f6;
+    --chart-2: #14b8a6;
+    --chart-3: #f59e0b;
+    --chart-4: #a855f7;
+    --chart-5: #ec4899;
+    --chart-6: #06b6d4;
+    --radius: 10px;
+    --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  :root[data-theme="light"] {
+    --background: #f6f7f9;
+    --foreground: #111318;
+    --card: #ffffff;
+    --popover: #ffffff;
+    --popover-foreground: #111318;
+    --secondary: #eef0f4;
+    --secondary-foreground: #303644;
+    --muted-foreground: #667085;
+    --border: #e2e5ec;
+    --success: #16a34a;
+    --destructive: #dc2626;
+    --chart-1: #2563eb;
+    --chart-2: #0d9488;
+    --chart-3: #d97706;
+    --chart-4: #9333ea;
+    --chart-5: #db2777;
+    --chart-6: #0891b2;
+  }
+  html {
+    background: var(--background);
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    padding: calc(16px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left));
+    overflow-x: hidden;
+  }
+  .page-shell {
+    max-width: 840px;
+    margin: 0 auto;
+  }
+  .standalone-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .standalone-header h1 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .standalone-header .sub {
+    margin-top: 2px;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .header-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .theme-btn {
+    appearance: none;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 7px 11px;
+    min-height: 36px;
+    border-radius: var(--radius);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .theme-btn:hover { background: var(--secondary); }
+
+  /* Passcode gate */
+  .gate-wrap {
+    max-width: 380px;
+    margin: 72px auto 0;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 20px;
+  }
+  .gate-wrap h1 {
+    margin: 0 0 6px;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .gate-wrap p {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+  }
+  .gate-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .gate-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    font-size: 16px;
+    font-family: var(--font-sans);
+    color: var(--foreground);
+    background: var(--background);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+  .gate-input:focus {
+    outline: 2px solid var(--chart-1);
+    outline-offset: 1px;
+  }
+  .gate-submit {
+    width: 100%;
+    min-height: 44px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--chart-1);
+    color: #ffffff;
+    font-family: var(--font-sans);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .gate-submit:disabled { opacity: 0.65; cursor: wait; }
+  .gate-err {
+    min-height: 18px;
+    font-size: 12.5px;
+    color: var(--destructive);
+  }
+  @media (max-width: 520px) {
+    .standalone-header { flex-direction: column; align-items: flex-start; }
+    .header-actions { width: 100%; justify-content: flex-end; }
+  }
+
+  .wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .meta-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--muted-foreground);
+  }
+  .meta-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+  .dot-live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+  }
+
+  .filter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .filter-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .select-ctrl {
+    background: var(--card);
+    color: var(--foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 6px 10px;
+    min-height: 36px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    max-width: 240px;
+    touch-action: manipulation;
+  }
+  .toggle-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    min-height: 36px;
+    border-radius: var(--radius);
+    background: var(--card);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted-foreground);
+    cursor: pointer;
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .toggle-chip input { margin: 0; accent-color: var(--chart-1); }
+
+  .seg-group {
+    display: inline-flex;
+    background: var(--secondary);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2px;
+    gap: 2px;
+  }
+  .seg-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--muted-foreground);
+    font-family: var(--font-sans);
+    font-size: 12px;
+    font-weight: 500;
+    padding: 6px 11px;
+    min-height: 32px;
+    border-radius: calc(var(--radius) - 2px);
+    cursor: pointer;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  .seg-btn:hover { color: var(--foreground); }
+  .seg-btn.active {
+    background: var(--card);
+    color: var(--foreground);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.14);
+  }
+  @media (max-width: 520px) {
+    .toolbar { flex-direction: column; align-items: stretch; }
+    .toolbar .seg-group { width: 100%; }
+    .toolbar .seg-btn { flex: 1; text-align: center; min-height: 36px; }
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  @media (max-width: 600px) {
+    .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  @media (max-width: 420px) {
+    .card { padding: 14px; }
+  }
+  .kpi {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .kpi-value {
+    font-size: 23px;
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }
+  .kpi-sub {
+    font-size: 11.5px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+  }
+  .kpi-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--success);
+    font-variant-numeric: tabular-nums;
+  }
+  .cache-bar {
+    height: 5px;
+    width: 100%;
+    border-radius: 999px;
+    background: var(--secondary);
+    overflow: hidden;
+    margin-top: 2px;
+  }
+  .cache-bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--success);
+  }
+
+  .charts-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.18fr);
+    gap: 12px;
+  }
+  @media (max-width: 620px) {
+    .charts-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .section-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .section-sub {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .donut-layout {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  @media (max-width: 420px) {
+    .donut-layout { flex-direction: column; align-items: stretch; }
+    .donut-wrap { margin: 0 auto; }
+  }
+  .donut-wrap {
+    position: relative;
+    width: 124px;
+    height: 124px;
+    flex-shrink: 0;
+  }
+  .donut-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    pointer-events: none;
+  }
+  .donut-total {
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+  }
+  .donut-caption {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted-foreground);
+    margin-top: 2px;
+  }
+  .prov-list {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .prov-row { display: flex; flex-direction: column; gap: 3px; }
+  .prov-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 12.5px;
+  }
+  .prov-name {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 600;
+    color: var(--foreground);
+  }
+  .swatch {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+  .prov-val {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+  }
+  .prov-meta {
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+    font-variant-numeric: tabular-nums;
+    padding-left: 16px;
+    white-space: nowrap;
+  }
+
+  .daily-chart-box {
+    position: relative;
+    width: 100%;
+    height: 162px;
+  }
+  .daily-legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+    font-size: 11px;
+    color: var(--muted-foreground);
+  }
+  .daily-legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tap-detail {
+    margin-top: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    background: var(--secondary);
+    font-size: 11.5px;
+    line-height: 1.45;
+    display: none;
+  }
+  .tap-detail.show { display: block; }
+
+  .bar-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .bar-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 12px;
+    align-items: center;
+  }
+  .bar-row.clickable {
+    cursor: pointer;
+    padding: 5px 6px;
+    margin: -5px -6px;
+    border-radius: 6px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    transition: background 120ms ease;
+  }
+  .bar-row.clickable:hover { background: var(--secondary); }
+  .bar-label-wrap {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+  }
+  .model-name {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .proj-name {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .prov-tag {
+    font-size: 10px;
+    font-weight: 600;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--secondary);
+    color: var(--muted-foreground);
+    flex-shrink: 0;
+  }
+  .bar-stat {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--foreground);
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bar-stat-sub {
+    font-family: var(--font-sans);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    margin-left: 6px;
+  }
+  @media (max-width: 420px) {
+    .bar-stat-sub { display: none; }
+  }
+  .track {
+    grid-column: 1 / -1;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--secondary);
+    overflow: hidden;
+    display: flex;
+  }
+  .fill {
+    height: 100%;
+    transition: width 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fill-round { border-radius: 999px; }
+
+  .thread-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+  .thread-row { display: flex; flex-direction: column; gap: 4px; }
+  .thread-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .thread-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1;
+  }
+  .rank {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--muted-foreground);
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .thread-title {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--foreground);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .thread-dots {
+    display: inline-flex;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  .thread-dot { width: 6px; height: 6px; border-radius: 50%; }
+  .thread-val {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--foreground);
+  }
+  .thread-turns {
+    font-family: var(--font-sans);
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--muted-foreground);
+    margin-left: 5px;
+  }
+  .thread-track {
+    height: 5px;
+    margin-left: 22px;
+    border-radius: 999px;
+    background: var(--secondary);
+    overflow: hidden;
+  }
+
+  .tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 50;
+    background: var(--popover);
+    color: var(--popover-foreground);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 8px 10px;
+    font-size: 11.5px;
+    line-height: 1.45;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.26);
+    opacity: 0;
+    transition: opacity 100ms ease;
+    max-width: 260px;
+  }
+  .tooltip.show { opacity: 1; }
+  .tt-title { font-weight: 600; margin-bottom: 3px; }
+  .tt-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .footnote {
+    font-size: 11px;
+    color: var(--muted-foreground);
+    line-height: 1.45;
+    padding: 0 2px;
+  }
+</style>
+</head>
+<body>
+
+<div class="gate-wrap" id="gate-wrap">
+  <h1>Private Dashboard</h1>
+  <p>Enter the shared passcode to decrypt and view this report locally in your browser.</p>
+  <form class="gate-form" id="gate-form">
+    <input class="gate-input" id="gate-input" type="password" autocomplete="current-password" placeholder="Passcode" required />
+    <button class="gate-submit" id="gate-submit" type="submit">Unlock</button>
+    <div class="gate-err" id="gate-err" role="alert"></div>
+  </form>
+</div>
+
+<div class="page-shell" id="app-shell" style="display:none">
+
+  <div class="standalone-header">
+    <div>
+      <h1 id="page-h1"></h1>
+      <div class="sub" id="page-sub"></div>
+    </div>
+    <div class="header-actions">
+      <button class="theme-btn" id="lock-btn" type="button">Lock</button>
+      <button class="theme-btn" id="theme-toggle" type="button">Light mode</button>
+    </div>
+  </div>
+
+<div class="wrap">
+  <div class="toolbar">
+    <div class="meta-line">
+      <span class="meta-pill"><span class="dot-live"></span><span id="scope-pill">—</span></span>
+      <span id="meta-summary">—</span>
+    </div>
+    <div class="seg-group" role="tablist" aria-label="Metric selector">
+      <button class="seg-btn active" data-metric="cost" role="tab" aria-selected="true">Est. Value ($)</button>
+      <button class="seg-btn" data-metric="tokens" role="tab" aria-selected="false">Total Tokens</button>
+      <button class="seg-btn" data-metric="out" role="tab" aria-selected="false">Output</button>
+    </div>
+  </div>
+
+  <div class="kpi-grid">
+    <div class="card kpi">
+      <div class="kpi-label">Total Tokens</div>
+      <div class="kpi-value" id="kpi-tokens">—</div>
+      <div class="kpi-sub" id="kpi-tokens-sub">—</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Est. API Value</div>
+      <div class="kpi-value" id="kpi-cost">—</div>
+      <div class="kpi-badge" id="kpi-savings">—</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Prompt Cache Hit</div>
+      <div class="kpi-value" id="kpi-cache">—</div>
+      <div class="cache-bar"><div class="cache-bar-fill" id="kpi-cache-bar" style="width:0%"></div></div>
+      <div class="kpi-sub" id="kpi-cache-sub">—</div>
+    </div>
+    <div class="card kpi">
+      <div class="kpi-label">Output &amp; Reasoning</div>
+      <div class="kpi-value" id="kpi-out">—</div>
+      <div class="kpi-sub" id="kpi-out-sub">—</div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">Provider Mix</div>
+        <div class="section-sub" id="prov-sub">—</div>
+      </div>
+      <div class="donut-layout">
+        <div class="donut-wrap">
+          <svg id="donut-svg" width="124" height="124" viewBox="0 0 124 124" aria-label="Provider share donut chart"></svg>
+          <div class="donut-center">
+            <div class="donut-total" id="donut-total">—</div>
+            <div class="donut-caption" id="donut-caption">Est. Value</div>
+          </div>
+        </div>
+        <div class="prov-list" id="prov-list"></div>
+      </div>
+      <div class="tap-detail" id="donut-detail"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-head">
+        <div class="section-title">Daily Activity</div>
+        <div class="section-sub" id="daily-sub">—</div>
+      </div>
+      <div class="daily-chart-box">
+        <svg id="daily-svg" width="100%" height="162" viewBox="0 0 360 162" preserveAspectRatio="xMidYMid meet" aria-label="Daily activity chart"></svg>
+      </div>
+      <div class="daily-legend" id="daily-legend"></div>
+      <div class="tap-detail" id="daily-detail"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Usage by Model</div>
+      <div class="section-sub" id="model-sub">—</div>
+    </div>
+    <div class="bar-list" id="model-bars"></div>
+  </div>
+
+  <div class="card">
+    <div class="section-head">
+      <div class="section-title">Heaviest Threads</div>
+      <div class="section-sub" id="thread-sub">—</div>
+    </div>
+    <div class="thread-list" id="thread-bars"></div>
+  </div>
+
+  <div class="footnote" id="footnote"></div>
+</div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const ENCRYPTED = {"v":1,"alg":"PBKDF2-SHA256+AES-256-GCM","iter":300000,"salt":"mVxPlztGHlpPVALSkoCeOA==","iv":"+FutSWpSQ9JApRy8","ct":"89FjpVQpKdsYIISr0mUIRiiUllnE/1TyMbc8yRCb+/yO1PNuINWJikJ9eemGmHIliSJL6UN53gJZ+Bi/eu43K9waDhqw+vb/O3hAhwQ7zHliU6fBF4mwvxmorV02S3/eYivkMQM31UqPOTfqmXNlNSUCy81t7xIJEUgPdLzBmmLbMHeKLDiB7Y93x3Wi3bJKmabydHkJER0PirX0S1WYJUHw2zJpdYfxmew+cSPcZq1UTIMcjz6b9UQpvuTYRLzVBzNYyQJwW0MQH/ucMQhobBOcKAVlFZEriN7chNB8SOJc6xKZPelLcQ/hps8CcsmYa+zYl1NkYalEoKqAglCIaEXrGFKUdDt5XkIGUVU4wHHIFaY5ifUlpsdOHOt5iPfhwRo5zOh8TXPzftKoINhYtqbPcsCtGnmRP7aRrGK6XvLsR5sGWb9FOA587uX1Rn4cW0/fhlO/P8eaS1gvRIlvTexKjCk/+UzvgNue1EsTZ6DBnExK6xUp4J7VUthcW9JljqkmohnuTg+Y+Gnv4DOFDm2jSKXzICFDnyXU87smdgzb2HHejN4254gwUcjIaUsvzyNK4z4wuZIsBAv6KV84b3YcKhtXrIfBunbc+zzZF1kIpUm6K8CrIXli0UjgltHh7+pfDsohhpCIfA5DAKajVg9Z9rUn4AKkid9y06RTlkIdOlNLThp2/FlGe2iOS5xo25TQedSp7obKxMRhvsIkrGBJyrOSpz8AU4ex80eMMx904Pcy3yXhCs/u6CnmgpKgZPiNAmeqFZgvpDpAcdt8MxhWl856qM/s0wpC66zL+LzrvEq1YcKZMU4cV22y1CpLhPvFGurSD05zRQgxN/nNgga8Bm3vpVCEiXD9fPK5ZBBGZtYsen+jZlwMGfk0evT1YXKL+TsZs9dMupVpy+mLifau8vbE2fg5yc1gnA3Fw9j52Tmo6iAk0ynwtduy0LbTcFiVxxfHxr1UNWYeIe5mj+tHJHXVhL1UYgU5kMpweTbg7f2QHRstU/vVYC3lUubesddKoxqyWzS7W8H5t3y5k4GWJK+7lIpm9lkx8ybM+0OdOZ/lf9RzWoxlU3zhihIwG5XGu1iDBxrj+F5+g1H5iju02mhlDAPd24FA+0IRvL1Pe/JfGKvoGvlEzH5+SMSc45UkQ1x2hbtoijticIiTt88lvLj4Hzytj59/ES3qHqXhVrLf9vRUJ4xWI1ON8ib7U/sdevAw8tEv9J9GSYs2jkpCzoiTOzZEntfgXfVFRxjU7v3YPKvwhSksasr8cWDyHMHzKf6rElWa7PWF3W7pDC2SHS4cIL0xkvu9Jdz7uyVBhSMpDCqAIlZY9lRc4ryR8npdk3tPKTShn1N75J66xTWeF9RQ8lXDdKaucdJp/JObuaKGqDcd8s2ckGsBEBE3RoO3uPs6naQNU92bdjHbEJJwq1tZA2bfuNK52iekdMn6A0SXPjLAkTWMfbTB685aNNBboVVUyapQ0uXPvR2i9feeSazq/ScO6FSHMDEG3JAhY/HHKDRUswkQrbnChQgnnFgwZKTiarFxqmv8mxA/BEFfvWr8x/hYwi0Haa2KM4sqIbtQxGmLQzBtK1fj3G2qfpZHFUPvDGXyiPzLHyhEUgsYykDt/5jKL5IIR6w7e7zOcB+/brPjFc3W4NoJXe0CpryxhuelMQ7GzTQ9sRKJQYwzFQM/goLqZIFdvf9tA0b/YHo3bdiSgbgCg4a3uksVxevhOpPPcoSAuXwr+54bjNV/w8fL+Zqz6ncVrbEeClNWOsyx8lS72yGxZZfDwAn4FgGmP0wst2UOdR7ED5SwAMFMRuLu+buNEYWnMGxpAm13vH9jKInC4eDYMWXcbH4EGO/bP3ARddl6VMaqM+0yJ5HEdqylh6O9nNKfM59jUtx85XpELbsuZC2LVzTNUpnW9NbPMcxPEfIomPGzQ/fh2uVO1iRH75wIuqO/g2gZQYAtXjIMMmPUWMQpKE6NXF2mgvY09/TJI2rkbvkubLENF/zmVaq4dww6MxZV9GFt442m+T0ZHTE4KOlBtgplg5KbRMiIB1XiKnDF0OT/S9kT5JpO+icdi8XTBrQsiSYsFSxfAGWcsRIC9RtQnJ05LkU7EFqoUqR6OKpmjjKWc4NsVnLCEsrm3SclUu5G5eH3Wfi2TzKzEvgbnCw88YILFLMahdPDI34XEfNaYXxFrJhbRpV5+fhOmOnoGB3OY50G/3Vg/vPm2r3K5gsVLCqFnKol2dNtRxxFi2aD35JSckmVCBjn4WEDoW5gDLj6t6Mk2VeHRnSS/wL8FIpMd7FftRUxwnh3Gn5YW7EttPRiASQLLiEMz72FmLsaD1IysyKlmDnGEQSZ/zW70wO54urJByW/csDhiA+zquRBOH1CeU1Pxl77Dcum1AJsT3YA2G58rF3/WIVzL0MWlF/TzclxShJ+akbWI4Sh1cFCFkNWdp0My0PInnlyo+1eeLWtKii8aI6ZoCdQHyaT/MgkAp+HTkaZ09gdTE8k2JO26lTgLA5NxJEMblt8VNjV4nUFtlBgIJG5D7hr/H09jfTK9187O3dz86S/6X1xp5roCQGzXz54OWrn9fk6F1fmii86nHi5G4vudOjP4Pz+CRGhf0QlY0bnVOJPt2QJdatM7m7vsmzp4zoygigMSWFie6SAvwK3mSfxyOhitGDKTZk2BPl+kxWtz09id5rdLVve6391GSFo/8pNqkDOkXETKZiCUkyi5PsIKOtANmR0NyhGjkZhAQn0MwSCwVqNmR+ZATrJjMHJqfrTIBNax8OK9K4DLNyJmbuDz06/VQw7u+kKPQ/HUuV2BkONqKaGoBjXX4fqiSM8VsMjwOn7D2DK3sXjPurt2Dn+w54LD8PNwRJ3r04tdeolF5dgf+oofy20WCBxFizU+1/zz/9edNUwfdt7yZCUHDnGrlh1qzknqS6HMNolpH6drALilFPlVGQXbX64LVaYhhzqHSYv/mrKnGOWUEpvPNpmghx8EBLeqpxgCvdDU+PJisKiKlgKGzrdC2gNUoZJbkXMBXDRyB7ogBDWBhF9V3kOdvU1SSkXlFCH8TcSdI0lcfH/CBM7pFfIwxs/hMq4jEI3R1/Wto9n+RM7hi+UrLzBPm8sJ9+xiP6vJWm4yklqG0nblI2kCXx7WUzsGBzaHpOOhWteFePCGNiQ01Bh/bGvssP3g/itb/iRr+UyWDXsXlNDRSulolMnAma8sj13HdT8dVcFhJi0RjobRExj96Cog92XixFQFlVRsj9cUPqsDtfHsRKcKss0EDwE/mrvdcJO0z2cwtils3/EddHFfmQAlssoGTxkatTbLY/qD7RSYgovpCxdePF7y0yFWftkvg/yXqqcICBd5fVue8t1BswuTlIPgeHZWQ2C3vRb5F+2f8+TT07+rgtnGeliz8G1ubXiyqzeWfEG9lNIBWpW46/OridSKc7iBtw/+xvNHEcvscU3S+AkWzW9UliNNQjGRdAr7JBc7xSKMTUJAZoxT7B8FIrbkzn6qce9Cz26/OgTwPjTCZ7heRFa2Xntr8JmVV55GfvYT16wqZ5pq6g9FJy6XUDh7wqt1vfzS5YFYSIlWyvI/iDua1qMLwbJltFs4Xrbm4agVebeMyoISzSvlDIjOW4IdEPDTlFFdiMUFDcC0AiMGvLe+wG82V4nkG/PUF0zxdVKYRKY7G8uoYatkBkBOssbOj2NMPHpqSIo1p5qIf5EssCEIMnNhzh2psTBpqHtl2bfT5dz3DmTOQ2rjdifSPSokms6vZvGxlRge+7rASETnYw8+spdPAKWl0yQNw3jq7HBp79ZSX5L9e29Jzgoha0T5ksmu5WLVr6DNA6JNKkkPc69ZNP+hUnYA80jZj6eN2D1A0yPP27U9yMHq/ErKOfZvNPFHAybpVew5PXU4+Z0x19UO8XY3w/2OHeLT6YwpkpeHnpOj4ckogST7D/9N6D5Dei+jvzbkU9YYtEEMGJSOygcCMP7K45ni3zIV027t0FCNTNXXOYI0PWxsl8YS/RXXgNa1VidopB4MG+MqTT8M5PGrbYl7x/NB6SWPmIdI4x353+ftddT9K7YsU+0lYq3Fl8W20GDjFTGlsWNaoNVXYdi0aLD/PFfR6YWOjJAxLCjAlnySgxAEcQS7V6tbDsUnxjLAPrRG9iEmbyxDbLLOYiebg8JWaWPUaRLVf1zTb9PaxfN4XQgWd00kwyMS2crmWc/2TWYpOQ5AUPR7Z2ToGyZmHMq1qdDWWkMI+3ZePC2jpA9SwRCC24VJd1AP4Xdp/OjV4L3MuLueGHGA4r92PRdKoti8IonIsLMQc0PJXU6YJ98WYL8RRSSTyTxlCJUrmTAs3kLl9Pl+OUjwVoisMwuXtCJ7PE4KSKf4Gwa7UPYqlCTKXNklXj5t/Z/AlIEvCH2wXQpwDaSiA3rDHAbRtD86B1CMCAuctTXQEThTQFP7VOv5GAksHfobnDiaglFzLciugcAp8TSSyC1ePlpex999xqVMJONU/zp+D1kNsQHWIhMC5dUlfRlgl/2pApcx5z63OGdGjVaZyr8n6rDO5TzX89vbEkrGCQsUZ5BNNMiqHXeesvT+ZZ72mcp3hC1EKA7l1rJggjI0Z9LeCsiGzgIGWpOYHD/XMizge6jsye5nhswsty5QsuYLzXL5cA/kdUIYByV9w0Fz9crWbeC37RIBiL5jqjWWc086sOaSeaNLBXG+kgv0A0Jznt8z8K8LnzNL/Y8FYD8kUrnMr2hUiyHRNIZqBcxwKrUqcrC5/kki/2Z7yADS2G1d2j5CNuWASRGNHgO9XCabfFit88p9jC510NdNKH2H2lgX/qHePNiouNCIuCvPx/M7aHHdnbY3b03pszBsJVoQntl1txPh6SWe2M8gq+J8e9qLJBQYAdibfGNWhyBEUc9K5DufXEhMctzwpnasRLIF+n216WA/L63Y+06zuqLzzdoZVOSenG9+D4luuiW8pHCvhcNbSQxkeX8tyFzbjrRb29drc8EwtO6n+OzuTz45W7AqaPr6tz5nIPdL3bIyThdEwtLQvWe9VGhUxorBo7fgu+x/88K5G/bdIPdQAwSSpDmQN5k7ZLyTpV6mcNqNwFacsEM84ga2dy8ioQSgtfK4BEg7aTXJ73iEFa0mHgRolPkD3nfwXOX0poJdP3+WuYej7FHez5GBH42uLoFvNYzqfTD1OtpEzK0ARBrl3KgLahtBEfpaBEayR55Bx2/4rlH5aiPTBrtd9aOcsKDNBec5wTLgSeimETVaLTT2OFtH9yTJdck7e8g3rOomnVmiVlzPv2gSp59IAcRCftYhOXcKXxOy5LcIICDbi8SGbiSGHPpFgUWLfMoIChxOoBgoAqEfeShoI9sU11oT/Lft5laIi0kpf2hndxqzwbqN+qlSOALV9oydele0shznHZPYlEPpBfgcqaTfAYesHx0LtfHFZM3MhSropdX92IaTDKLAZPKK9BcvZakAY/6HP9XqJdpP7YnK2uYcC1vU7jwJIqNY5QuFbYbkUDfxP1ZWbD+EiCaKJitA8jT1h03JWMhXGcJQj4vqFG4aJlgrullwPnka+8MZOGEb8fQHUyUbcMxcfdaaxvXhvgunxX8ieZpdcrpTIChhTW17NnxQlkIUTfbHwWVzpmQkCeQWLB+fe8hhU/EWVRQ4pNJksvUL9AoFuPCtuysOZsN4KOqTn9PAt7yt9TrDYbzY4t8miZehAAn329roRpjWXuOLg1z116rNjAE21Q9RQQbaItclDxJArkFTJSPPoUlbfq+9vmDF4Oz0GEn6kjbMuofCmWdWpfTeV6dAxEv/nLXgu9zmilfTjoXBEby2m+NR531ArqlE9i07Fgv3bUSkNz+fstfkBV0kK7ykF+zJ/IWfhTTvqhliEOkDWdlKafObWyWvnQSgyng2Cgu7lkAht8Ofg9/HyJ7GOuLeLrE9iSZqCru5zp0yTozspjwlTWDYgkzzYwQbOp4rysVvHRW6QMG1DWUZDgGS5GHU/+JIgFYsVe12k6mRiKNwudYt7t7VyZ8Iaxc8SzTigE0SwEL5KgH6k8ZOECp0o9de5qvK05StscKBILO4tFUAyT99YfTpI7wBu1uu+piEuDvcNZzG+3/vmI3nsalbr+rwqdm2TzfDUUcXPoV/fjzitLXaVJOPDfsg43W6q0Lx3HstvFHC7Xt3MxdE23M4yKzoij2x40M6DiYyEyo1dDTvSFR2KXasMkkMi+LLZQVvENSqQ01XE/gVkqgymhfGlkbyyfV7paNn2GMQFNn5pISkwl2IP3asmmVhmo2gbjKFuIW8iu9tZRJoNPBsj8PJOLv7+tSwwZMxKq+U4ARBbJMuZ55dFPimjR/cTgxw2pJPY0GhNOYfdyv5bSOuy0pN1MsdRDhlOdZRf+4f1/yB+PTEgtb3ql2JOuIrAlucXOmlAJC3Hp4AWwKRGDKdfjsAaqqYZZnuilszjxxdF15vs0JIKy1rIwZNKxHEQyEeXUVrcwWAhdvDCG1guR/FajJI37W/mA29Ztor7mUNrW2hc9AK/US8kowwQ39JcqLE71WS0p721unXjyh1+9OuG1NgC062OAnFQxhZ9CErg46SsTOEu6meCdrBFeKnZFFiCkK98qkmzBE56pj8ptqzEoQV8k8ro33Lm3yOHytE1DjlsA2CpndY91rQ/VOC+2HSNRNsEum0LKrIyL0fp7pix9i5tDNfidqULicHQ0uIX55jPkcShdBmfGhmp+ldlkzvOpsGF0Rgay8HIeICzmuxwT9WknIHaqjnWhmr44eNVbG8CMbf9VZeWi40NVDUDOGLK6818z5bbR61enHV/Bu7vD1do6THGz2r/TyIsmgIneqZq1OE1TG2wf2jxGxyLCf+YakIPwxn8k4IgY6JTTzX644f9+0+frbGVzMjOctz/+6X/zYKA599uRixwVg8pc2eugGO4AMQ2NmZA5YvUps7wpnQaU4HyJ+EBEtyE6cBG6++SDjcm72nLMBR+iX7go8/2D5t1VgH3Hlezn01LW8wgonBqz5CU7SI2/iMHfrbrvFm1YSiVP6L1vpy5ypmZPMf0bO/l3+v1mDm+oW5zApAk0AGkAAnTXEM2hyS1TjGOxccyRR+pS0qAoMgd3PUz5bpM4kqcSuBqxIul/ALRLZ8pFLCnftsEGXQXsoaC/++2+W1Ct6ikcocvfNg9sRavhGEGQCyM68bQEjEQRhqtp7E3wgTVzNi/oJmJikX/f0jX3flFisFbVhy8MSI+zhEaHCooCxWYfCQqOYZa52mYeeFQPMU92I++QzjNdhEB/5uyMcwrqOiYSNiCXn+hBVrq3qW5y57okgK5F/NL7cy+U7cBSZMGz4QB/ZrUl4orckDTMAsqhSQxBlJ6kcpCtpATfqizZEeqGnrmz3J1tbG93+dvGPtpJj+BWbqlOH2giQy8iCdjQGTT9ppB9Ltk/Ufb4OK7ZhQoi71Q+D8P9GcueJzySuEwFfyIzFR9OVO1Od1rYB8GVY4MLsvEdcG7bMd0mIqG7xTndc30H3qgCt0bOaXqa8NwMbdd0IE0laAO8WN7Nms+qH5S/xIh9BzSVabbITQKbic3b/nLaPweHzl/K2QL1qBSK/H1IImtmNAK20WkCn4gUGRbOPHjCKqVgGMLiF8UvIq372HAfMQ6c5IPpuK9fkDmQgJb2f6FGw3KCzjAFq0NDf5OOMG1T2CAeAWTkXpOinfsrrQyuyTqxkwNf0uDSkOJj6iYmHpcZ1FCFNMy0+qlt0KhMwoyB7oemwijva09xyFjnWF5oCBf/j8gVA+TKbS6xvwT5oAk5cmAW7ShyO7QgRuTEfmAPdd7tB6mHkaKcxMcvUEMXkadnJ06aLB4TbOK9fzSnCr7LghuqIPj9q52JCfjQVlp0Y4bwqvSpfnw+1iS7tsSbUpn3CT7SF15cWHtrfI7UGittDXB54XOR0PRHEel7uYSm5nz7Md+bYkikfHRm54kWAWSsVaB1qIhfQMZmKrGHPU87R1GNG/BeN/KK5EpQcVd5ht2uIAS6c6hWNI56F8Rm5udSXxDJaXVnnGD+99iP/Qj0ILtW+CsKhxFh2x5HbuslD4eUofWkLfa6PP8YBoImqTmH+hXCS1kVetzlQl268MZ1bpHfwZGfFXFYzSPSYnAFM2H3OeMOStjw3MQNQoqmcuhmPIomrAApekOKe40XClWwlXXVe9pU9/R5tqS5osbeoiT/bc+mt6HicDkVgVeol4vSEYmwTqOymcGs1FoI+om4tV2oJXDXUgzm8NTV67GC2is4YNoKIxm7DZByV+LvhP2S0qNWtGvQ3t0i9tdP9Sm+1LSDZvpEWd55p8v6wXaZkJDF51nBfCOCpNRzGqfPuaYq1krDB4oiwoR+AcqxErt0D5U8MJ+dynZJVIKNUfYo/CssGVp4Wo0Z5yHr3vpt25ZsuK3QTr5nfMriFKNtfyTNXjmQ3y9zEfc1sMOZq0aXwlqN0N0TDg7iM5nTn/kuOALSOOHypzMGleBbhuqrP63PNTfIwYSB/eAuwyJdDONSGwNR6/erPrX0gcOOucRryn968eFUhon5xCz3rEHZvZnnTFVsg+pB59NRiY7DDqZdoOEYaB4GgMlVKhUAySQUshXyehBz06rdDTqCWOYE0w7+KaoiaPhfTdxlAsYOOG8qBkHNT2QW/UYy9o/Z47iTi7BYZgPSJwCugRSjFUTd8SWpaG4+TdIJj1SgNxPUbz74MHh38At6u5Ce2Xp1VMLk7DvhF+4J4nSxxDGN1wbPz8cLF4coGJdCCUlyvayBV4eD/hx42Kqii2UtFidcN9+9OnvRsAjPeoBqeYSzWuILLxqrOHOe/LhGNQIk4+hDlMvGXOQoZGT8MLfDFwxT0jg6Ma/84FfKUu0FvTitrcDipKmrgMHX5PFjAyfMv+v+9LGJMk9XbPVDroUCXy7G3indZjp1DopkHz6yozZ4xSPw/dCRc5ii2rWH4auc2JykpBlNI5eIC5cJipmCX+Zk5iJqkqedwf1Jf8gz1zQTMrsTPJvk9E2a3vf6K7MNGTgYJYdtLQbTYJY7EIKn9SLW/BlmR1boYyxJjneY/KhAjJGNY5Sg+6AEeGiLWNVkspE74RAOdQDOIlgp7i9I+l5gT09U1CmRuHBLwtIbm1rlgGZlJC5jc2a4j1EhrU1bF4LZdmVEs0YeZr7YXcHzbZ4ynmKgaGhOxVk0yGQ2cP2sx6GBN8Ee+txKlkE8LnmTG1MeeTFllTRwYVZ+X1SoYitRpEtYkcgbK+IRrbuBiEWHU940C7NDkZFl9Vw3/p8/3jNzM9cHvw3/G2+eL1UmOUo7gdU+BGsqYMJQgKIP4fUB/77KgfBYwv/SYlp5Y7G9PbIaKE3R9rtBmMepqENrvZPsJOmz4C6iaWvB6gt5N8hfyryBO675eSAqF4y6YJ0wzjYybqoIpYHeRHMCFF0Ha4AyeSCL4sPHhfzrHmuPdvhEYNOdmYxhVJlbIAejjxR4buKoR2LDd+b4HZuJw8+vzKPYhU5r4NroTtmjU5cR/glvBPgzp1wJBxhvP1IsySx1cBTBVk0Ia/vqaWVwS1I6aEz+p1BE+VAR0HexgHrvXde3paYTSJsD4SJbLGOQnVomldGxE35PSUxRTvk4F5dU5CFinNKmy3/WLefMq8LJ1MOGMZPfwEwgJl/xGy3WuuVeMCG97VN1OP5FdZz6wr5mKwg/E82jjlGkZZmrohSh7UUsd4kzmSY2ezQwoDZIrhLn9eI363i96VGZiZbIur20cPMRlG/7eRmwrErSLxl9/d+jpRP3jEU/UsYS89sJWl5uwxLbHtZnO8NH3o/ipOd67tGr5MlwEyp4/9XR1hNbxrRPEnolXCpgWXt5rCiask7OhRVhbfqFB0UvD93FHpyDdg8J7TC/8FXDLLOhENwCTMxTSxtMt8NSB1GJA6Dkw0AJf1EhVx1XcM23XQub3kgSNQPIfFdVQl3hmTdpb25N6aWM+lph1B3s8MtCyVDhqz6izQS4dk6V19opfbf2wvF25q9BGNAQA+sQVR8RuIgb+XbjfvgSGRrzJ3yTG7YXRKju509PbawreD4eirikbwKO0LKzjsTcbAQnwZPvtc1keZpot3cL+3MXyTBQlnQn3Z4UqQBNoi/eRL9WhyePRcucdVwebxM8R5PdvL+rRFDZY0zsnpOqdFxQlF25G1QmqsrwtWO9qCDBI+tR1HuBTiEJCRI22TSAULJy/tMa6op6J58OO5jJk3bY1I5eqJIsvNhohSKByyWVc46Hgmjg2gLPzuBrV4ihh4SzWxnWbL+ycJBZaXVtvmROl9EXp9Z2A94xEwu/1sVETl8BJPJN7rtzS4u3UenE1awyFK6OtzORpuh0jyIqczpRfRNHOFI8hbQaO1VyoGljedb5RLMfI6kLdAP+WIme+IfWgJL7rtzRgPYy21hmboRc41GAJc1BbWfXURtVfE6uXI+XEYxD/Fy1LovrKu4CPZgt3JmKsEIP2/bNkRlo8hPnwgms4sjAn8CgPwTERPgm9CeYemgEH4dgIL89rdNoV1xIDdj3tna1ZIZqs4ReIY6F16PvOBGmdp2SwD1zKokDKpaKEWtCOUCu+L9aclMEWXvgGVVwgNyqjsoCEPaIjby8BR5ZYJ5E2Ygtc2J9BaU6256zvvVNWdLh9fZcPMwn2PM9+KyFjnk26oYBvAkP5AQCK3bLIl7341Jk6+AAFBcZ62BWOv47Q/Osa5XGBVOw4kCb6MUqgFj/l4SOYhmkLKDx4tCKCQ+828xTuhrA78UVXw4hOH096+IR1ynIjd0A5+WlQFZ98pFWJk3CXYFXXKDQZbSGZdkvKnEw19cHoYnXJmUdI/vYMzNd5CUM2QCT7J/mbx+YzB+35yO095Cv3DDh1rCr+AIHKWFoIWwTImsXL1sqQFh2YLWCfipdg5aoXbx8XCnf5muVe60dZyYJi1fqxBs9XX0i78xWMbojNg5NuqtP5JAtAAsCdglCeliBAy8CpJwRRH/Hl0Zbcn/VqtOiJ2ahhZ7y5xmFOq6b11BlKa4PLxMNzcWxtK3kagU/uO2ABwqFRfFAWCQ1DyjW5OjfNjMCs0lz4KueAgcdBJ9mjbFGNseAbaucGi2Yj+AjS6RZrQQ4vhS571T0y38iaX6T0SQJbJMjd368+RL0tujpuN71B0Cwfw6dOvh2hDy32AoqHy6epnVj2t658PitoQSSMT0bQM/yTBeSmtabz26FbDBkrWGyYT6fSz7e/Lx7nMN7ne5oSRo2lxr4HpVLVdam9CYAgYebDwyBa4UGAWaXGCmC4NqyU3elAelt3w8iZ48kLCsIDnScxrFr4LsPsGqrTSud7xr+W/9vXN6Ug3qJV8EJnQQkKoMrAOzXWGIYykLgbUGe52mTvmBdNfJKDOoRbL8+Xvfe79KlvzuFeI+XMf0QoHkXSfGprX9LpGeBSCA4mlukrE3W7LNMRs9nOv0kl+Vt48CX+NYcjnerFKNkjj/F11Fs2stQCR8v0yF7oWxWIwGbVRe4tZHLHcfbpeJu/GPL4MK7S4MCEzDh9SiRhDGkzggb4XatWZ4kBhXxqypIkqSMqhjPpeNvL4wdZkYTPTHFkh8Asx4jcP17sUCUd0aTOGCyLcXz4qvM2pHpJBc+5EVBCKh050Pibnm9ebwv5RETShTml+gq3FUlL8SGvFLwDBB6tI7ZoJj80UNppmePO9q07q7B+foF2gICHvSFDw+TfgqnTEb6YbG8t6VeDQWbrdZp9en9f22xXh3CSzxcyOF/nu50WkYckyXHeeNM++rVAASrXie0tbGeMHVbLKQyQbc8mp/oPUzkAnY9avZB9hpB8v+ZXf+tEwgXPjEQ5HnBmYOfRLC3CL8eDGf2BDeIkUbSbkeRap1Z5QeB0QdwNEx85HYVOx0ixMHL3zaIJzpMnR5IJHWdBh1M/6xx8zrF6iIPbwvxHQ56js0n2Ijkno1UcJIm521iMrWM/qkYd53/7pkJx04KFXO7e/voCfnNx35VOxHB6LaREckemX85xuN8CwrTiRWa/mBd1YH+En0r0e4F5xXlhTC6PV37xGTOcTPwY4tUL4dgZxCy/eAhLLBbq/t7dhUk0FFNR4pNfGbmCfujoqHGRmu56Jk2g9RT7P8/UXPHiNRlbArLna5cn7WHh16zg"};
+let DATA = null;
+
+const PROV_COLORS = {
+  "Claude": "var(--chart-1)",
+  "Codex": "var(--chart-2)",
+  "Antigravity": "var(--chart-3)",
+  "Grok": "var(--chart-4)",
+  "Cursor": "var(--chart-5)",
+  "Other": "var(--chart-6)"
+};
+const PROV_ORDER = ["Claude", "Codex", "Antigravity", "Grok", "Cursor", "Other"];
+
+let activeMetric = "cost";
+let selectedProject = "__ALL__";
+let selectedRange = "all";
+let hideNoProject = false;
+let pinnedDay = null;
+let pinnedProv = null;
+
+function fmtTokens(n) {
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return (n / 1e6).toFixed(n >= 100e6 ? 1 : 2) + "M";
+  if (n >= 1e3) return (n / 1e3).toFixed(n >= 100e3 ? 0 : 1) + "K";
+  return String(Math.round(n));
+}
+function fmtCost(c) {
+  if (c >= 1000) return "$" + Math.round(c).toLocaleString("en-US");
+  if (c >= 1) return "$" + c.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (c >= 0.001) return "$" + c.toFixed(3);
+  return "$0.00";
+}
+function fmtAxis(v, metric) {
+  if (v === 0) return metric === "cost" ? "$0" : "0";
+  if (metric === "cost") return v >= 10 ? "$" + Math.round(v) : "$" + v.toFixed(1);
+  if (v >= 1e9) return (v / 1e9).toFixed(1) + "B";
+  if (v >= 1e6) return (v / 1e6).toFixed(v >= 100e6 ? 0 : 1) + "M";
+  if (v >= 1e3) return (v / 1e3).toFixed(0) + "K";
+  return String(Math.round(v));
+}
+function metricVal(o, m) {
+  if (m === "cost") return o.u || 0;
+  if (m === "tokens") return (o.i || 0) + (o.o || 0);
+  return o.o || 0;
+}
+function fmtMetric(v, m) { return m === "cost" ? fmtCost(v) : fmtTokens(v); }
+function metricLabel(m) { return m === "cost" ? "Est. API Value" : m === "tokens" ? "Total Tokens" : "Output Tokens"; }
+function shortMetricLabel(m) { return m === "cost" ? "Est. Value" : m === "tokens" ? "Tokens" : "Output"; }
+
+function fmtDayShort(iso) {
+  if (!iso || iso === "unknown") return "";
+  const [y, mo, da] = iso.split("-").map(Number);
+  const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  return months[mo - 1] + " " + da;
+}
+
+const isTouch = () => window.matchMedia && window.matchMedia("(hover: none)").matches;
+const tip = document.getElementById("tooltip");
+function showTip(evt, html) {
+  if (isTouch()) return;
+  tip.innerHTML = html;
+  tip.classList.add("show");
+  const pad = 12;
+  const r = tip.getBoundingClientRect();
+  let x = evt.clientX + 12;
+  let y = evt.clientY - r.height - 10;
+  if (x + r.width > window.innerWidth - pad) x = window.innerWidth - r.width - pad;
+  if (x < pad) x = pad;
+  if (y < pad) y = evt.clientY + 14;
+  tip.style.left = x + "px";
+  tip.style.top = y + "px";
+}
+function hideTip() { tip.classList.remove("show"); }
+
+function getCutoffDay() {
+  if (selectedRange === "all" || !DATA.days.length) return null;
+  const latest = DATA.days[DATA.days.length - 1];
+  const dt = new Date(latest + "T00:00:00Z");
+  dt.setUTCDate(dt.getUTCDate() - (Number(selectedRange) - 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+function addInto(dst, src) {
+  dst.t += src.t;
+  dst.i += src.i;
+  dst.c += src.c;
+  dst.w += src.w;
+  dst.f += src.f;
+  dst.o += src.o;
+  dst.r += src.r;
+  dst.u += src.u;
+  dst.uc += src.uc;
+}
+function emptyBucket() {
+  return { t: 0, i: 0, c: 0, w: 0, f: 0, o: 0, r: 0, u: 0, uc: 0 };
+}
+
+function initProjectDropdown() {
+  const sel = document.getElementById("proj-select");
+  if (!sel) return;
+  const byP = new Map();
+  DATA.facts.forEach(f => {
+    if (!byP.has(f.p)) byP.set(f.p, 0);
+    byP.set(f.p, byP.get(f.p) + f.u);
+  });
+  const sorted = [...byP.entries()].sort((a, b) => b[1] - a[1]);
+  sel.innerHTML = `<option value="__ALL__">All Projects (${sorted.length})</option>` +
+    sorted.map(([name]) => `<option value="${name.replace(/"/g, '&quot;')}">${name}</option>`).join("");
+  sel.value = selectedProject;
+}
+
+function computeView() {
+  const cutoff = getCutoffDay();
+  const filtered = DATA.facts.filter(f => {
+    if (DATA.mode === "all") {
+      if (selectedProject !== "__ALL__" && f.p !== selectedProject) return false;
+      if (selectedProject === "__ALL__" && hideNoProject && f.p === "No project") return false;
+      if (cutoff && f.d !== "unknown" && f.d < cutoff) return false;
+    }
+    return true;
+  });
+
+  const tot = emptyBucket();
+  const byProv = new Map();
+  const byModel = new Map();
+  const byDay = new Map();
+  const byProj = new Map();
+
+  filtered.forEach(f => {
+    addInto(tot, f);
+
+    if (!byProv.has(f.v)) byProv.set(f.v, { name: f.v, ...emptyBucket() });
+    addInto(byProv.get(f.v), f);
+
+    const mk = f.v + "::" + f.m;
+    if (!byModel.has(mk)) byModel.set(mk, { provider: f.v, model: f.m, ...emptyBucket() });
+    addInto(byModel.get(mk), f);
+
+    if (f.d && f.d !== "unknown" && (f.i + f.o) > 0) {
+      if (!byDay.has(f.d)) byDay.set(f.d, { day: f.d, total: emptyBucket(), provs: {} });
+      const db = byDay.get(f.d);
+      addInto(db.total, f);
+      if (!db.provs[f.v]) db.provs[f.v] = emptyBucket();
+      addInto(db.provs[f.v], f);
+    }
+
+    if (!byProj.has(f.p)) byProj.set(f.p, { name: f.p, provs: {}, ...emptyBucket() });
+    const pb = byProj.get(f.p);
+    addInto(pb, f);
+    if (!pb.provs[f.v]) pb.provs[f.v] = emptyBucket();
+    addInto(pb.provs[f.v], f);
+  });
+
+  const provs = [...byProv.values()].filter(p => (p.i + p.o) > 0);
+  const models = [...byModel.values()].filter(m => (m.i + m.o) > 0);
+  const days = [...byDay.values()].sort((a, b) => a.day.localeCompare(b.day));
+  const projects = [...byProj.values()].filter(p => (p.i + p.o) > 0);
+
+  const threads = DATA.threads.filter(t => {
+    if (DATA.mode === "all") {
+      if (selectedProject !== "__ALL__" && t.p !== selectedProject) return false;
+      if (selectedProject === "__ALL__" && hideNoProject && t.p === "No project") return false;
+      if (cutoff && t.d && t.d !== "unknown" && t.d < cutoff) return false;
+    }
+    return true;
+  });
+
+  return { tot, provs, models, days, projects, threads };
+}
+
+function renderHeader(view) {
+  const h1 = document.getElementById("page-h1");
+  const sub = document.getElementById("page-sub");
+  if (h1 && DATA.pageTitle) h1.textContent = DATA.pageTitle;
+  if (sub && DATA.generatedAt) sub.textContent = `Snapshot ${DATA.generatedAt} ${DATA.tzLabel} · Tap any chart to inspect`;
+
+  const scope = DATA.mode === "project"
+    ? DATA.scopeTitle
+    : (selectedProject === "__ALL__" ? "All Projects" : selectedProject);
+  document.getElementById("scope-pill").textContent = `${scope} · ${DATA.host}`;
+
+  const dayStr = view.days.length
+    ? (view.days.length === 1
+        ? fmtDayShort(view.days[0].day)
+        : `${fmtDayShort(view.days[0].day)} – ${fmtDayShort(view.days[view.days.length - 1].day)}`)
+    : DATA.dateRange;
+  const threadCount = DATA.mode === "project"
+    ? DATA.totalThreads
+    : (selectedProject === "__ALL__"
+        ? Object.entries(DATA.threadCountsByProject)
+            .filter(([k]) => !(hideNoProject && k === "No project"))
+            .reduce((s, [, v]) => s + v, 0)
+        : (DATA.threadCountsByProject[selectedProject] || view.threads.length));
+  const projPiece = DATA.mode === "all" && selectedProject === "__ALL__"
+    ? `${view.projects.length} projects · `
+    : "";
+  document.getElementById("meta-summary").textContent =
+    `${dayStr} (${DATA.tzLabel}) · ${projPiece}${threadCount} threads · ${view.tot.t.toLocaleString()} turns`;
+
+  const hideWrap = document.getElementById("hide-noproj-wrap");
+  if (hideWrap) hideWrap.style.display = selectedProject === "__ALL__" ? "inline-flex" : "none";
+}
+
+function renderKpis(view) {
+  const t = view.tot;
+  const totalTok = t.i + t.o;
+  const cachePct = t.i > 0 ? (t.c / t.i) * 100 : 0;
+  const saved = Math.max(0, t.uc - t.u);
+  const savedPct = t.uc > 0 ? (saved / t.uc) * 100 : 0;
+  const reasonPct = t.o > 0 ? (t.r / t.o) * 100 : 0;
+
+  document.getElementById("kpi-tokens").textContent = fmtTokens(totalTok);
+  document.getElementById("kpi-tokens-sub").textContent = `${fmtTokens(t.i)} in · ${fmtTokens(t.o)} out`;
+
+  document.getElementById("kpi-cost").textContent = fmtCost(t.u);
+  document.getElementById("kpi-savings").textContent = `↓ ${fmtCost(saved)} saved (${savedPct.toFixed(1)}%)`;
+
+  document.getElementById("kpi-cache").textContent = cachePct.toFixed(1) + "%";
+  document.getElementById("kpi-cache-bar").style.width = cachePct.toFixed(1) + "%";
+  document.getElementById("kpi-cache-sub").textContent = `${fmtTokens(t.c)} hit · ${fmtTokens(t.f)} fresh`;
+
+  document.getElementById("kpi-out").textContent = fmtTokens(t.o);
+  document.getElementById("kpi-out-sub").textContent = `${fmtTokens(t.r)} reasoning (${reasonPct.toFixed(1)}%)`;
+}
+
+function provDetailHtml(p, total) {
+  const pct = ((metricVal(p, activeMetric) / total) * 100).toFixed(1);
+  return `<div class="tt-title">${p.name}</div>
+    <div class="tt-row"><span>${metricLabel(activeMetric)}</span><strong>${fmtMetric(metricVal(p, activeMetric), activeMetric)} (${pct}%)</strong></div>
+    <div class="tt-row"><span>Input / Output</span><span>${fmtTokens(p.i)} / ${fmtTokens(p.o)}</span></div>
+    <div class="tt-row"><span>Turns · Cache hit</span><span>${p.t.toLocaleString()}t · ${((p.c / (p.i || 1)) * 100).toFixed(1)}%</span></div>`;
+}
+
+function renderDonut(view) {
+  const svg = document.getElementById("donut-svg");
+  const list = document.getElementById("prov-list");
+  const detail = document.getElementById("donut-detail");
+  const provs = [...view.provs].sort((a, b) => metricVal(b, activeMetric) - metricVal(a, activeMetric));
+  const total = provs.reduce((s, p) => s + metricVal(p, activeMetric), 0) || 1;
+
+  document.getElementById("donut-total").textContent = fmtMetric(total, activeMetric);
+  document.getElementById("donut-caption").textContent = shortMetricLabel(activeMetric);
+  document.getElementById("prov-sub").textContent = "by " + metricLabel(activeMetric);
+
+  const cx = 62, cy = 62, r = 47, sw = 14;
+  const C = 2 * Math.PI * r;
+  let offset = 0;
+
+  let circles = `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--secondary)" stroke-width="${sw}" />`;
+  provs.forEach(p => {
+    const v = metricVal(p, activeMetric);
+    const frac = v / total;
+    const len = Math.max(0, frac * C - 2.0);
+    const active = pinnedProv === p.name;
+    circles += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+      stroke="${PROV_COLORS[p.name] || "var(--chart-6)"}" stroke-width="${active ? sw + 2 : sw}"
+      stroke-dasharray="${len.toFixed(2)} ${C.toFixed(2)}"
+      stroke-dashoffset="${(-offset).toFixed(2)}"
+      transform="rotate(-90 ${cx} ${cy})"
+      style="cursor:pointer" data-prov="${p.name}" />`;
+    offset += frac * C;
+  });
+  svg.innerHTML = circles;
+
+  svg.querySelectorAll("circle[data-prov]").forEach(el => {
+    const p = provs.find(x => x.name === el.dataset.prov);
+    el.addEventListener("mousemove", e => showTip(e, provDetailHtml(p, total)));
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      pinnedProv = pinnedProv === p.name ? null : p.name;
+      renderDonut(view);
+    });
+  });
+
+  if (pinnedProv) {
+    const p = provs.find(x => x.name === pinnedProv);
+    if (p) {
+      detail.innerHTML = provDetailHtml(p, total);
+      detail.classList.add("show");
+    } else {
+      detail.classList.remove("show");
+    }
+  } else {
+    detail.classList.remove("show");
+  }
+
+  list.innerHTML = provs.map(p => {
+    const v = metricVal(p, activeMetric);
+    const pct = ((v / total) * 100).toFixed(1);
+    const hit = p.i > 0 ? ((p.c / p.i) * 100).toFixed(1) : "0.0";
+    return `<div class="prov-row" style="cursor:pointer" data-prov-row="${p.name}">
+      <div class="prov-top">
+        <span class="prov-name"><span class="swatch" style="background:${PROV_COLORS[p.name] || "var(--chart-6)"}"></span>${p.name}</span>
+        <span class="prov-val">${fmtMetric(v, activeMetric)}</span>
+      </div>
+      <div class="prov-meta">
+        <span>${pct}% · ${p.t}t</span>
+        <span>${hit}% hit</span>
+      </div>
+    </div>`;
+  }).join("");
+
+  list.querySelectorAll("[data-prov-row]").forEach(el => {
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      const name = el.dataset.provRow;
+      pinnedProv = pinnedProv === name ? null : name;
+      renderDonut(view);
+    });
+  });
+}
+
+function dayDetailHtml(d) {
+  const rows = PROV_ORDER
+    .filter(p => d.provs[p] && metricVal(d.provs[p], activeMetric) > 0)
+    .map(p => `<div class="tt-row"><span>${p}</span><span>${fmtMetric(metricVal(d.provs[p], activeMetric), activeMetric)} (${d.provs[p].t}t)</span></div>`)
+    .join("");
+  return `<div class="tt-title">${fmtDayShort(d.day)} · ${d.total.t} turns</div>
+    ${rows}
+    <div class="tt-row" style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border)"><strong>Total</strong><strong>${fmtMetric(metricVal(d.total, activeMetric), activeMetric)}</strong></div>`;
+}
+
+function renderDaily(view) {
+  const svg = document.getElementById("daily-svg");
+  const detail = document.getElementById("daily-detail");
+  const days = view.days;
+  document.getElementById("daily-sub").textContent = `${days.length} active day${days.length === 1 ? "" : "s"} (${shortMetricLabel(activeMetric)})`;
+
+  const W = 360, H = 162;
+  const padL = 46, padR = 12, padT = 22, padB = 26;
+  const chartW = W - padL - padR;
+  const chartH = H - padT - padB;
+
+  const maxV = Math.max(...days.map(d => metricVal(d.total, activeMetric)), 1);
+  const pow = Math.pow(10, Math.floor(Math.log10(maxV)));
+  const niceMax = Math.ceil(maxV / (pow / 2)) * (pow / 2);
+
+  let out = "";
+  [0, 0.5, 1].forEach(t => {
+    const val = niceMax * t;
+    const y = padT + chartH * (1 - t);
+    out += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+      stroke="var(--border)" stroke-width="1" stroke-dasharray="${t === 0 ? "" : "3 3"}" />`;
+    out += `<text x="${padL - 7}" y="${(y + 3.5).toFixed(1)}" text-anchor="end"
+      fill="var(--muted-foreground)" font-size="10" font-family="var(--font-mono)">${fmtAxis(val, activeMetric)}</text>`;
+  });
+
+  if (days.length > 0) {
+    const slotW = chartW / days.length;
+    const barW = Math.max(3, Math.min(44, slotW * (days.length > 14 ? 0.72 : 0.58)));
+    const showTopValues = days.length <= 7;
+    const labelStep = days.length <= 7 ? 1 : Math.ceil(days.length / 5);
+
+    days.forEach((d, i) => {
+      const x = padL + i * slotW + (slotW - barW) / 2;
+      const totalV = metricVal(d.total, activeMetric);
+      let yCursor = padT + chartH;
+
+      if (pinnedDay === d.day) {
+        out += `<rect x="${(padL + i * slotW + 1).toFixed(1)}" y="${padT}" width="${Math.max(4, slotW - 2).toFixed(1)}" height="${chartH}"
+          fill="var(--secondary)" rx="4" />`;
+      }
+
+      PROV_ORDER.forEach(pName => {
+        const pb = d.provs[pName];
+        if (!pb) return;
+        const pv = metricVal(pb, activeMetric);
+        if (pv <= 0) return;
+        const segH = Math.max((pv / niceMax) * chartH, 1.5);
+        yCursor -= segH;
+        out += `<rect x="${x.toFixed(1)}" y="${yCursor.toFixed(1)}" width="${barW.toFixed(1)}" height="${segH.toFixed(1)}"
+          fill="${PROV_COLORS[pName]}" rx="1" />`;
+      });
+
+      if (showTopValues) {
+        const topY = Math.max(12, yCursor - 6);
+        out += `<text x="${(x + barW / 2).toFixed(1)}" y="${topY.toFixed(1)}" text-anchor="middle"
+          fill="var(--foreground)" font-size="10" font-weight="600" font-family="var(--font-mono)">${fmtMetric(totalV, activeMetric)}</text>`;
+      }
+
+      if (i % labelStep === 0 || i === days.length - 1) {
+        if (i === days.length - 1 || (days.length - 1 - i) >= Math.ceil(labelStep * 0.6)) {
+          out += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle"
+            fill="var(--muted-foreground)" font-size="10">${fmtDayShort(d.day)}</text>`;
+        }
+      }
+
+      out += `<rect x="${(padL + i * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${chartH}"
+        fill="transparent" style="cursor:pointer" data-day-idx="${i}" />`;
+    });
+  }
+  svg.innerHTML = out;
+
+  svg.querySelectorAll("rect[data-day-idx]").forEach(el => {
+    const d = days[Number(el.dataset.dayIdx)];
+    el.addEventListener("mousemove", e => showTip(e, dayDetailHtml(d)));
+    el.addEventListener("mouseleave", hideTip);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      pinnedDay = pinnedDay === d.day ? null : d.day;
+      renderDaily(view);
+    });
+  });
+
+  if (pinnedDay) {
+    const d = days.find(x => x.day === pinnedDay);
+    if (d) {
+      detail.innerHTML = dayDetailHtml(d);
+      detail.classList.add("show");
+    } else {
+      detail.classList.remove("show");
+    }
+  } else {
+    detail.classList.remove("show");
+  }
+
+  const activeProvs = PROV_ORDER.filter(p => view.provs.some(vp => vp.name === p));
+  document.getElementById("daily-legend").innerHTML = activeProvs
+    .map(p => `<span><span class="swatch" style="background:${PROV_COLORS[p]}"></span>${p}</span>`)
+    .join("");
+}
+
+function renderProjects(view) {
+  const card = document.getElementById("projects-card");
+  if (!card) return;
+  if (selectedProject !== "__ALL__") {
+    card.style.display = "none";
+    return;
+  }
+  card.style.display = "";
+  const container = document.getElementById("project-bars");
+  const sorted = [...view.projects].sort((a, b) => metricVal(b, activeMetric) - metricVal(a, activeMetric));
+  const top = sorted.slice(0, 10);
+  const rest = sorted.slice(10);
+  const maxV = Math.max(...top.map(p => metricVal(p, activeMetric)), 1);
+
+  document.getElementById("proj-card-sub").textContent =
+    `Top ${top.length} of ${sorted.length} · tap to drill in`;
+
+  let html = top.map(p => {
+    const v = metricVal(p, activeMetric);
+    const totalPct = Math.max(1.2, (v / maxV) * 100);
+    const secondary = activeMetric === "cost"
+      ? `${fmtTokens(p.i + p.o)} · ${p.t}t`
+      : `${fmtCost(p.u)} · ${p.t}t`;
+    const segs = PROV_ORDER.map(pn => {
+      const pb = p.provs[pn];
+      if (!pb) return "";
+      const pv = metricVal(pb, activeMetric);
+      if (pv <= 0) return "";
+      const w = (pv / (v || 1)) * totalPct;
+      return `<div class="fill" style="width:${w.toFixed(2)}%;background:${PROV_COLORS[pn]}"></div>`;
+    }).join("");
+
+    return `<div class="bar-row clickable" data-proj="${p.name.replace(/"/g, '&quot;')}">
+      <div class="bar-label-wrap">
+        <span class="proj-name">${p.name}</span>
+      </div>
+      <div class="bar-stat">${fmtMetric(v, activeMetric)}<span class="bar-stat-sub">${secondary}</span></div>
+      <div class="track">${segs}</div>
+    </div>`;
+  }).join("");
+
+  if (rest.length > 0) {
+    const restSum = emptyBucket();
+    rest.forEach(r => addInto(restSum, r));
+    const rv = metricVal(restSum, activeMetric);
+    const pct = Math.max(1.2, (rv / maxV) * 100);
+    html += `<div class="bar-row">
+      <div class="bar-label-wrap"><span class="proj-name" style="color:var(--muted-foreground)">+${rest.length} smaller projects</span></div>
+      <div class="bar-stat">${fmtMetric(rv, activeMetric)}<span class="bar-stat-sub">${restSum.t}t</span></div>
+      <div class="track"><div class="fill fill-round" style="width:${pct.toFixed(1)}%;background:var(--muted-foreground)"></div></div>
+    </div>`;
+  }
+  container.innerHTML = html;
+
+  container.querySelectorAll(".bar-row.clickable").forEach(el => {
+    el.addEventListener("click", () => {
+      selectedProject = el.dataset.proj;
+      pinnedDay = null;
+      pinnedProv = null;
+      const sel = document.getElementById("proj-select");
+      if (sel) sel.value = selectedProject;
+      renderAll();
+    });
+  });
+}
+
+function renderModels(view) {
+  const container = document.getElementById("model-bars");
+  const models = [...view.models].sort((a, b) => metricVal(b, activeMetric) - metricVal(a, activeMetric));
+  const shown = models.slice(0, 10);
+  const maxV = Math.max(...shown.map(m => metricVal(m, activeMetric)), 1);
+  document.getElementById("model-sub").textContent =
+    (models.length > 10 ? `Top 10 of ${models.length} · ` : "") + "sorted by " + metricLabel(activeMetric);
+
+  container.innerHTML = shown.map(m => {
+    const v = metricVal(m, activeMetric);
+    const pct = Math.max(1.2, (v / maxV) * 100);
+    const hit = m.i > 0 ? ((m.c / m.i) * 100).toFixed(0) : "0";
+    const secondary = activeMetric === "cost"
+      ? `${fmtTokens(m.i + m.o)} · ${m.t}t`
+      : `${fmtCost(m.u)} · ${m.t}t · ${hit}% hit`;
+    return `<div class="bar-row">
+      <div class="bar-label-wrap">
+        <span class="swatch" style="background:${PROV_COLORS[m.provider] || "var(--chart-6)"}"></span>
+        <span class="model-name">${m.model}</span>
+        <span class="prov-tag">${m.provider}</span>
+      </div>
+      <div class="bar-stat">${fmtMetric(v, activeMetric)}<span class="bar-stat-sub">${secondary}</span></div>
+      <div class="track"><div class="fill fill-round" style="width:${pct.toFixed(1)}%;background:${PROV_COLORS[m.provider] || "var(--chart-6)"}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function renderThreads(view) {
+  const container = document.getElementById("thread-bars");
+  const threads = [...view.threads].sort((a, b) => metricVal(b, activeMetric) - metricVal(a, activeMetric)).slice(0, 8);
+  const maxV = Math.max(...threads.map(t => metricVal(t, activeMetric)), 1);
+  const showProjTag = DATA.mode === "all" && selectedProject === "__ALL__";
+  document.getElementById("thread-sub").textContent = `Top ${threads.length} by ${metricLabel(activeMetric)}`;
+
+  container.innerHTML = threads.map((t, idx) => {
+    const v = metricVal(t, activeMetric);
+    const pct = Math.max(1.5, (v / maxV) * 100);
+    const primaryProv = t.v[0] || "Claude";
+    const dots = t.v.map(p => `<span class="thread-dot" style="background:${PROV_COLORS[p] || "var(--chart-6)"}" title="${p}"></span>`).join("");
+    const ptag = showProjTag ? `<span class="prov-tag">${t.p}</span>` : "";
+    return `<div class="thread-row">
+      <div class="thread-top">
+        <div class="thread-title-wrap">
+          <span class="rank">${idx + 1}.</span>
+          <span class="thread-dots">${dots}</span>
+          <span class="thread-title" title="${t.title.replace(/"/g, '&quot;')}">${t.title}</span>
+          ${ptag}
+        </div>
+        <div class="thread-val">${fmtMetric(v, activeMetric)}<span class="thread-turns">${t.t}t</span></div>
+      </div>
+      <div class="thread-track"><div class="fill fill-round" style="width:${pct.toFixed(1)}%;background:${PROV_COLORS[primaryProv] || "var(--chart-6)"}"></div></div>
+    </div>`;
+  }).join("");
+}
+
+function renderFootnote() {
+  document.getElementById("footnote").textContent =
+    `Source: local ${DATA.host} T3 database (statev2.sqlite) priced with usage-model-rates.json · ` +
+    `Excludes ${DATA.subagentTurns} turns with native in-turn subagents, ${DATA.unavailableTurns} unavailable turns, ` +
+    `and sessions run on other linked machines.`;
+}
+
+function renderAll() {
+  const view = computeView();
+  renderHeader(view);
+  renderKpis(view);
+  renderDonut(view);
+  renderDaily(view);
+  renderProjects(view);
+  renderModels(view);
+  renderThreads(view);
+  renderFootnote();
+}
+
+function wireControls() {
+  document.querySelectorAll(".seg-btn[data-metric]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeMetric = btn.dataset.metric;
+      document.querySelectorAll(".seg-btn[data-metric]").forEach(b => {
+        const on = b.dataset.metric === activeMetric;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      renderAll();
+    });
+  });
+
+  document.querySelectorAll(".seg-btn[data-range]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedRange = btn.dataset.range;
+      pinnedDay = null;
+      document.querySelectorAll(".seg-btn[data-range]").forEach(b => {
+        const on = b.dataset.range === selectedRange;
+        b.classList.toggle("active", on);
+        b.setAttribute("aria-selected", String(on));
+      });
+      renderAll();
+    });
+  });
+
+  const projSel = document.getElementById("proj-select");
+  if (projSel) {
+    projSel.addEventListener("change", () => {
+      selectedProject = projSel.value;
+      pinnedDay = null;
+      pinnedProv = null;
+      renderAll();
+    });
+  }
+  const hideCb = document.getElementById("hide-noproj");
+  if (hideCb) {
+    hideCb.addEventListener("change", () => {
+      hideNoProject = hideCb.checked;
+      renderAll();
+    });
+  }
+
+  document.addEventListener("click", () => {
+    if (pinnedDay || pinnedProv) {
+      pinnedDay = null;
+      pinnedProv = null;
+      if (DATA) renderAll();
+    }
+  });
+}
+
+function b64ToBytes(b64) {
+  const bin = atob(b64);
+  const arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return arr;
+}
+
+async function decryptData(passcode) {
+  const enc = new TextEncoder();
+  const baseKey = await crypto.subtle.importKey(
+    "raw", enc.encode(passcode), "PBKDF2", false, ["deriveKey"]
+  );
+  const aesKey = await crypto.subtle.deriveKey(
+    { name: "PBKDF2", salt: b64ToBytes(ENCRYPTED.salt), iterations: ENCRYPTED.iter, hash: "SHA-256" },
+    baseKey,
+    { name: "AES-GCM", length: 256 },
+    false,
+    ["decrypt"]
+  );
+  const plainBuf = await crypto.subtle.decrypt(
+    { name: "AES-GCM", iv: b64ToBytes(ENCRYPTED.iv) },
+    aesKey,
+    b64ToBytes(ENCRYPTED.ct)
+  );
+  return JSON.parse(new TextDecoder().decode(plainBuf));
+}
+
+function bootUnlocked() {
+  document.title = DATA.pageTitle || document.title;
+  const gate = document.getElementById("gate-wrap");
+  const shell = document.getElementById("app-shell");
+  if (gate) gate.style.display = "none";
+  if (shell) shell.style.display = "";
+  initProjectDropdown();
+  renderAll();
+}
+
+
+  const themeBtn = document.getElementById("theme-toggle");
+  function syncThemeColor() {
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (!meta) return;
+    const isLight = document.documentElement.getAttribute("data-theme") === "light";
+    meta.setAttribute("content", isLight ? "#f6f7f9" : "#0b0c0f");
+  }
+  if (themeBtn) {
+    const prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+    if (prefersLight) {
+      document.documentElement.setAttribute("data-theme", "light");
+      themeBtn.textContent = "Dark mode";
+      syncThemeColor();
+    }
+    themeBtn.addEventListener("click", () => {
+      const isLight = document.documentElement.getAttribute("data-theme") === "light";
+      document.documentElement.setAttribute("data-theme", isLight ? "dark" : "light");
+      themeBtn.textContent = isLight ? "Light mode" : "Dark mode";
+      syncThemeColor();
+    });
+  }
+
+wireControls();
+
+if (ENCRYPTED) {
+  const CACHE_KEY = "t3_dash_pass_" + ENCRYPTED.salt.slice(0, 8);
+  const form = document.getElementById("gate-form");
+  const input = document.getElementById("gate-input");
+  const submit = document.getElementById("gate-submit");
+  const errEl = document.getElementById("gate-err");
+  const lockBtn = document.getElementById("lock-btn");
+
+  async function tryUnlock(pass, silent) {
+    if (!pass) return;
+    submit.disabled = true;
+    errEl.textContent = "";
+    try {
+      DATA = await decryptData(pass);
+      try { sessionStorage.setItem(CACHE_KEY, pass); } catch (_) {}
+      bootUnlocked();
+    } catch (_) {
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (_) {}
+      if (!silent) errEl.textContent = "Incorrect passcode. Please try again.";
+      input.focus();
+    } finally {
+      submit.disabled = false;
+    }
+  }
+
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    tryUnlock(input.value, false);
+  });
+  if (lockBtn) {
+    lockBtn.addEventListener("click", () => {
+      try { sessionStorage.removeItem(CACHE_KEY); } catch (_) {}
+      DATA = null;
+      location.reload();
+    });
+  }
+  try {
+    const saved = sessionStorage.getItem(CACHE_KEY);
+    if (saved) tryUnlock(saved, true);
+  } catch (_) {}
+} else {
+  initProjectDropdown();
+  renderAll();
+}
+</script>
+</body>
+</html>
